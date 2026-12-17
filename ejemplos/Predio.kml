@@ -1,0 +1,1 @@
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Polígono ficticio de prueba</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-87.624,14.374 -87.607,14.374 -87.606,14.386 -87.622,14.387 -87.624,14.374</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>

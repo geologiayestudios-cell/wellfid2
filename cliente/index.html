@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><meta charset="UTF-8"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="leaflet.draw.css">
+<style>
+body{margin:0;font:14px Arial;color:#103849}#m{height:468px;border-radius:15px;background:#bfdce6;isolation:isolate}.leaflet-container{font:13px Arial}.leaflet-control-layers{max-height:310px;overflow:auto}.leaflet-control-layers label{padding:3px}.leaflet-bar a{color:#153849}.leaflet-tooltip.city{background:#ffffffcf;color:#1c3747;border:none;font-size:11px;box-shadow:none;padding:2px 5px;font-weight:bold}.tools{display:flex;position:absolute;top:12px;left:56px;z-index:1000;gap:4px}button{border:1px solid #c4cece;background:white;color:#143a4c;padding:9px 11px;border-radius:7px;font-weight:bold;cursor:pointer;box-shadow:0 1px 4px #0001}button:hover,button.on{background:#006c68;color:white}.tip{position:absolute;bottom:25px;left:15px;z-index:900;background:white;padding:7px;border-radius:8px;max-width:75%;display:none}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px}.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}.leaflet-control-attribution{font-size:10px!important}@media(max-width:500px){button{padding:9px 6px;font-size:11px}.tools{left:48px}.leaflet-control-layers-toggle{width:32px!important;height:32px!important}}
+.leaflet-tooltip.prof{background:#123649;color:white;border:0;border-radius:7px;font-size:16px;padding:5px 12px;font-weight:bold}.leaflet-tooltip-top.prof:before{border-top-color:#123649}</style>
+<div id="m"></div><div class="tools"><button id="pin">＋ Punto</button><button id="poly">⬡ Predio</button><button id="home">Centrar</button></div><div class="tip" id="tip"></div>
+<div class="legend"><span><b style="border:2px dashed #17394c"></b>Área de búsqueda</span><span id="pinkey">Ubicación de entrada</span><span id="mouse" style="margin-left:auto"></span></div>
+<script src="leaflet.js"></script><script src="leaflet.draw.js"></script><script src="bounds.js"></script>
+<script>
+const send=(type,obj={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...obj},'*')
+const map=L.map('m',{preferCanvas:true,minZoom:6,maxZoom:19,zoomSnap:.25}).setView([14.38,-87.64],12)
+map.attributionControl.setPrefix('Leaflet')
+const relief=L.layerGroup(extents.map((b,i)=>L.imageOverlay('relieve'+i+'.jpg',b,{attribution:'Terrain Tiles · Mapzen / USGS'}))).addTo(map)
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:19,attribution:'Esri World Imagery · Maxar, Earthstar Geographics, GIS User Community'})
+const tip=document.querySelector('#tip')
+function notice(t){tip.textContent=t;tip.style.display=t?'block':'none'}
+sat.on('tileerror',()=>{if(map.hasLayer(sat)){map.removeLayer(sat);relief.addTo(map);notice('Imagen no disponible. Se muestra el relieve local.')}})
+const cities=L.layerGroup().addTo(map)
+for(const [name,a,b] of [['Comayagua',14.46,-87.64],['La Villa de San Antonio',14.32,-87.62],['Siguatepeque',14.6,-87.84],['Tegucigalpa',14.09,-87.21],['San Pedro Sula',15.5,-88.03],['La Ceiba',15.78,-86.8],['Choluteca',13.3,-87.19],['Danlí',14.03,-86.58],['Juticalpa',14.67,-86.22],['La Paz',14.32,-87.68],['Ajuterique',14.38,-87.7]])L.tooltip({permanent:true,direction:'center',className:'city'}).setLatLng([a,b]).setContent(name).addTo(cities)
+L.control.layers({'Relieve':relief,'Satélite · Esri':sat},{'Localidades':cities}).addTo(map)
+map.on('mousemove',e=>document.getElementById('mouse').textContent=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5))
+L.control.scale({imperial:false}).addTo(map)
+let pin,selected,mode='',stamp='',last,polyDraw=new L.Draw.Polygon(map,{allowIntersection:false,showArea:true,metric:true,shapeOptions:{color:'#173d52'}})
+L.drawLocal.draw.handlers.polygon.tooltip={start:'Marca el primer vértice.',cont:'Añade otro vértice.',end:'Pulsa el primer vértice para cerrar.'}
+function stop(){polyDraw.disable();mode='';notice('');map.getContainer().style.cursor='';for(const b of document.querySelectorAll('button'))b.classList.remove('on')}
+function choose(g){stop();send('setComponentValue',{value:{g,id:Date.now()},dataType:'json'})}
+document.querySelector('#pin').onclick=()=>{let was=mode;stop();if(was=='point')return;mode='point';document.querySelector('#pin').className='on';map.getContainer().style.cursor='crosshair';notice('Pulsa el mapa para seleccionar el punto.')}
+document.querySelector('#poly').onclick=()=>{let was=mode;stop();if(was=='poly')return;mode='poly';document.querySelector('#poly').className='on';polyDraw.enable();notice('Cierra en el primer vértice. Esc cancela.')}
+map.getContainer().addEventListener('click',e=>{if(mode==='point'&&!e.target.closest('.leaflet-control')){e.stopPropagation();const p=map.mouseEventToLatLng(e);choose({type:'Point',coordinates:[p.lng,p.lat]})}},true)
+map.on('draw:created',e=>choose(e.layer.toGeoJSON().geometry))
+document.addEventListener('keydown',e=>{if(e.key=='Escape')stop()})
+function center(){if(!selected)return;map.fitBounds(selected.getBounds(),{padding:[60,68],maxZoom:last.zoom||15,animate:false})}
+document.querySelector('#home').onclick=center
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data.type!=='streamlit:render')return
+ last=e.data.args;map.invalidateSize()
+ if(last.stamp!==stamp){stamp=last.stamp;if(selected)selected.remove()
+ selected=L.geoJSON(last.feature,{interactive:false,pointToLayer:(f,p)=>L.circleMarker(p,{radius:8,color:'white',weight:3,fillColor:'#163951',fillOpacity:1,interactive:false}),style:f=>f.geometry.type==='Point'?{}:{color:'#122f47',weight:3,dashArray:'7 4',fillOpacity:.06}}).addTo(map)
+ if(pin){pin.remove();pin=null}
+ const key=document.querySelector('#pinkey')
+ if(last.result){
+ const r=last.result
+ pin=L.marker([r.lat,r.lon],{icon:L.divIcon({className:'sitio',iconSize:[36,46],iconAnchor:[18,44],html:'<svg width="36" height="46" viewBox="0 0 36 46"><path d="M18 44C15 38 2 28 2 18A16 16 0 0 1 34 18C34 28 21 38 18 44Z" fill="#efffff" stroke="#17354d" stroke-width="2"/><circle cx="18" cy="18" r="12" fill="#e35932"/><circle cx="18" cy="18" r="5" fill="white"/></svg>'})}).addTo(map)
+ pin.bindTooltip(r.objetivo+' m',{permanent:true,direction:'top',offset:[0,-45],className:'prof'})
+ key.textContent='● '+r.estado;key.style.color='#b53812'
+ }else{key.textContent='● Entrada';key.style.color='#163951'}
+ center()}
+ send('setFrameHeight',{height:Math.ceil(document.querySelector('.legend').getBoundingClientRect().bottom+8)})
+})
+send('componentReady',{apiVersion:1})
+</script></html>

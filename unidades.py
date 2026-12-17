@@ -1,0 +1,131 @@
+# Nombre regional, litología, tipo de acuífero probable, familia de referencia.
+U = {
+    "Qal": (
+        "Aluvión cuaternario",
+        "Gravas, arenas, bloques y limos",
+        "Poroso intergranular",
+        "Qal",
+    ),
+    "Ky": (
+        "Grupo Yojoa",
+        "Calizas y dolomías con margas y lutitas",
+        "Carbonatado, con posible karstificación",
+        "Ky",
+    ),
+    "Kva": (
+        "Grupo Valle de Ángeles",
+        "Capas rojas y calizas intercaladas",
+        "Sedimentario mixto, poroso y fracturado",
+        "Kva",
+    ),
+    "Kag": (
+        "Formación Aguán",
+        "Sedimentos finos con caliza y ceniza volcánica",
+        "Mixto, con permeabilidad variable",
+        "Kva",
+    ),
+    "JKhg": (
+        "Grupo Honduras",
+        "Areniscas, lutitas y capas de carbón",
+        "Sedimentario poroso y fracturado",
+        "JKhg",
+    ),
+    "Tpm": (
+        "Grupo Padre Miguel",
+        "Tobas y depósitos volcaniclásticos",
+        "Volcánico fracturado",
+        "Tpm",
+    ),
+    "Tm": (
+        "Formación Matagalpa",
+        "Andesitas, basaltos y piroclastos",
+        "Volcánico fracturado",
+        "Tpm",
+    ),
+    "Tv": (
+        "Volcanitas indiferenciadas",
+        "Tobas, andesitas y piroclastos",
+        "Volcánico fracturado",
+        "Tpm",
+    ),
+    "Qv": (
+        "Volcanitas cuaternarias",
+        "Coladas basálticas y andesíticas",
+        "Volcánico fisurado y de contactos",
+        "Tpm",
+    ),
+    "QTbb": (
+        "Formación Bragman’s Bluff",
+        "Lutitas, areniscas y calizas delgadas",
+        "Sedimentario mixto",
+        "JKhg",
+    ),
+    "Tg": (
+        "Formación Gracias",
+        "Areniscas y conglomerados",
+        "Granular cementado y fracturado",
+        "JKhg",
+    ),
+    "Ts": (
+        "Formación Subinal",
+        "Capas rojas, calizas y conglomerados",
+        "Sedimentario mixto",
+        "Kva",
+    ),
+    "Pzm": (
+        "Esquisto Cacaguapa",
+        "Esquistos, filitas, gneis y cuarcitas",
+        "Metamórfico fracturado y alterado",
+        "KTi",
+    ),
+    "KTi": (
+        "Intrusivas del Cretácico al Terciario",
+        "Granito, granodiorita, diorita y tonalita",
+        "Roca intrusiva fracturada y alterada",
+        "KTi",
+    ),
+    "Ki": (
+        "Intrusivas del Cretácico",
+        "Granitos y otras rocas plutónicas",
+        "Roca intrusiva fracturada y alterada",
+        "KTi",
+    ),
+    "Ti": (
+        "Intrusivas del Terciario",
+        "Granitos y otras rocas plutónicas",
+        "Roca intrusiva fracturada y alterada",
+        "KTi",
+    ),
+    "Pzi": (
+        "Intrusivas paleozoicas",
+        "Granitos y otras rocas plutónicas",
+        "Roca intrusiva fracturada y alterada",
+        "KTi",
+    ),
+    "ND": (
+        "Unidad sin resolver",
+        "Litología local por confirmar",
+        "Por confirmar en campo",
+        "ND",
+    ),
+}
+for key, title, kind in [
+    ("Qsed", "Sedimentos cuaternarios", "Qal"),
+    ("TQsed", "Sedimentos del Terciario al Cuaternario", "JKhg"),
+    ("Tsed", "Sedimentarias del Terciario", "JKhg"),
+    ("Ksed", "Sedimentarias del Cretácico", "Kva"),
+    ("JKsed", "Sedimentarias jurásicas y cretácicas", "JKhg"),
+    ("Kintru", "Intrusivas cretácicas", "KTi"),
+    ("KTintru", "Intrusivas cretácicas y terciarias", "KTi"),
+    ("Tintru", "Intrusivas terciarias", "KTi"),
+    ("Pintru", "Intrusivas paleozoicas", "KTi"),
+    ("Pmeta", "Metamórficas paleozoicas", "KTi"),
+    ("Tvol", "Volcánicas terciarias", "Tpm"),
+    ("Qvol", "Volcánicas cuaternarias", "Tpm"),
+]:
+    U[key] = (
+        title,
+        "Unidad regional sin diferenciar",
+        "Roca fracturada" if kind == "KTi" else U[kind][2],
+        kind,
+    )

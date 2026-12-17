@@ -1,0 +1,9 @@
+# WellFinder Honduras | Streamlit Cloud | Python 3.12 - 3.14
+streamlit==1.68.0
+pandas==2.3.3
+numpy==2.3.5
+rasterio==1.5.2
+shapely==2.2.0
+pyproj==3.8.0
+defusedxml==0.7.1
+reportlab==4.4.10
